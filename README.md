@@ -38,9 +38,8 @@ Requirements:
 - TODO: Other features added
 
 ```
+Version 1.0.1
 
-
-
-
+- Added /hint
 
 
