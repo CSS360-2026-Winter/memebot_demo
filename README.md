@@ -1,82 +1,246 @@
+# TREMM 2.0
 
+**Course:** CSS 360 (Winter 2026)  
+**Project:** Travel Planning Discord Bot (Discord Slash Commands)
 
-# Javascript Discord Welcome MemeBot with GitHub Codespaces
+## Team Members
+- Manraj Banga
+- Kam Ekwueme
+- Tanisha Thakare
+- Raya Parsa
+- Marco Chan
 
-<img src="https://octodex.github.com/images/Robotocat.png" alt="image of robotocat" width="200" style="border:100px solid black"/>
+---
 
-Customize and deploy your own welcome memebot for your Discord server! 
+## Overview
+TREMM is a Discord bot built for CSS 360 to help groups plan trips without leaving the chat. It provides travel tools like weather lookups, activities, restaurants, flights, and hotels — all through Discord slash commands.
 
-This template repository has all the code you need, with a preconfigured Codespaces development environment, to send a welcome message along with a meme when a user joins your Discord server.
+---
 
-## How to customize your bot
-<img src="https://octodex.github.com/images/manufacturetocat.png" alt="image of manufacturetocat" width="200"/>
+## What's New in v2.0
+- **New command:** `/tripbrief` — generates a complete trip plan in one run (weather + restaurants + activities + hotels + flights).
+- **New command:** `/restaurants` — restaurant discovery for a destination (name, category, address, Google search link).
+- **Cleaner architecture:** reduced duplication by consolidating multi-step trip planning into shared helpers and a single orchestrator flow.
+- **Stronger validation:** stricter input checks (required fields, date format, date order, traveler counts).
+- **More resilient behavior:** timeouts/retries + partial-failure handling so one API failure does not crash the entire response.
+- **Cleaner output:** sections are formatted for readability and HTML is stripped from activity descriptions.
+- **Supply chain transparency:** SBOM generated to document dependencies.
+- **Faster dev updates:** guild command registration used for instant command refresh during development.
 
-### Step 1: Add a .env file
-This template repository requires a `.env` file to pass variables to your application. The `.env` file is used to store data that you want to keep private or hidden like API keys or tokens from external services like Discord. 
+---
 
-This template repository has a sample .env file, `.env-sample`, that you can rename to `.env` or copy and paste the variables in `.env-sample` into a new `.env` file. 
+## Commands
 
-### Step 2: Add your favorite meme
-In your `.env` file you will find a variable named `MEME_URL` where you can add a URL to your favorite meme. 
+### `/tripbrief` (NEW)
+Generate a complete trip brief in one command.
 
-### Step 3: Add a personalized welcome message
-In the `src` directory you will find another directory called `events`. Open the `events` directory and you will find the `guildMemberAdd.js` file. You'll notice that we left helpful comments on where you can update the code to your liking.
+**Usage**
+- `/tripbrief destination:<place> depart:<YYYY-MM-DD> return:<YYYY-MM-DD> adults:<1-9> origin:<IATA>`
+- Example:
+  - `/tripbrief destination:"Los Angeles, CA" depart:2026-03-10 return:2026-03-14 adults:1 origin:SEA`
 
-To add a welcome message, you can update the `getWelcomeMessage` function after the `content:` keyword.
+**Output**
+- Summary (dates, trip length, resolved codes, section status)
+- Weather snapshot
+- Restaurants
+- Activities (API results or fallback suggestions)
+- Hotels (if IATA city code is available/resolved)
+- Flights (round trip shown as outbound + return one-way)
 
-![code block of get welcome message function](https://user-images.githubusercontent.com/10368374/199597840-dd83efa6-8251-4def-868f-cdadb0df6f02.png)
+**Notes / Limits**
+- Weather is short-term (forecast window depends on the provider).
+- Activities/hotels/flights coverage depends on API availability (sandbox coverage may be limited).
+- Flights may require an origin IATA code. If not provided, set `DEFAULT_ORIGIN_IATA` in `.env`.
+- Hotels/flights use IATA city/airport codes; the bot attempts to resolve these automatically when possible.
 
-### Step 4 (optional): Customize even further
-Maybe you want to use an API service to provide random memes or maybe you don't want to share a meme at all. No matter what route you choose, you should take this Discord bot and make it your own. :smiley:
+---
 
-We recommend [creating a new branch](https://docs.github.com/en/desktop/contributing-and-collaborating-using-github-desktop/making-changes-in-a-branch/managing-branches#creating-a-branch) anytime you tinker so you don't have to worry about making mistakes on your main branch. Once your new branch is in a good state, you can [merge your changes](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges) to your main branch using a pull request. :rocket:
+### `/restaurants` (NEW)
+Find top restaurants in a location.
 
-Maybe you'd like to customize what happens when someone uses the /meme command?
+**Usage**
+- `/restaurants location:<place>`
+- Example:
+  - `/restaurants location:"Seattle, WA"`
 
-## How to deploy your bot
+**Output**
+- A list of restaurants including:
+  - Name
+  - Category/cuisine
+  - Address
+  - Google search link
 
-<img src="https://octodex.github.com/images/jetpacktocat.png" alt="image of jetpacktocat" width="200"/>
+**Notes / Limits**
+- Results depend on API coverage and may vary by destination.
 
-### Step 1: Create a new application on Discord
-Visit https://discord.com/developers/applications to create a new application on Discord. Once there, click the `new application` button. After you click on the `new application` button, you can then create a new application (Note: That we created a new application called `Bot Developer`):
+---
 
-![Screenshot 2022-10-07 at 1 01 38 PM](https://user-images.githubusercontent.com/11372162/194497650-50b0fd9b-da26-4bd4-b106-5a5016f47842.png)
+### `/weather`
+Get current weather and a short-term forecast.
 
-### Step 2: Open your application
+**Usage**
+- `/weather place:<place>`
+- Example:
+  - `/weather place:"Paris, FR"`
 
-After creating an application you should see the application under `My applications`. Open your newly created application by clicking on it.
+**Output**
+- Current conditions (temperature, feels-like, wind, humidity)
+- Short-term daily forecast (shown as the next 7 days)
 
-![Screenshot 2022-10-07 at 1 02 12 PM](https://user-images.githubusercontent.com/11372162/194497723-e57931ef-e25c-4d40-ba73-81b09ecd059e.png)
+**Notes / Limits**
+- Forecast window is provider-limited (short-term).
 
-### Step 3: Configure your bot user
+---
 
-Select the Bot settings to edit the details. First, click on reset token to generate a new token that you will use in your `.env` file. Copy the generated token and set the `TOKEN` variable in your `.env` file with your newly generated token and the Client ID from the OAuth2 menu (in .env, CLIENT_ID=...).
+### `/plantrip`
+Interactive flow to collect trip details in chat.
 
-Select the public bot option if you want your bot to be publically available.
-Select all the Privileged Gateway Intents like PRESENCE INTENT, SERVER MEMBERS INTENT, MESSAGE CONTENT INTENT if your bot needs those intents.(Note: For this application you'll need all of these intents.)
+**Usage**
+- `/plantrip`
 
-![image](https://user-images.githubusercontent.com/11372162/194498518-e535b2d0-0b64-4d1d-8527-f49314be16cb.png)
+**Output**
+- Bot prompts the user for:
+  1) destination  
+  2) trip dates  
+- Bot responds with a “Trip Plan Created” summary using the provided details.
 
-### Step 4: Select your bot permissions
-Open the `OAuth2` setting and then select `URL Generator`.
+**Notes / Limits**
+- Only listens to the user who started the command.
 
-Select the `bot` checkbox under `SCOPES`. After, select `Send Messages`, `Mention Everyone`, and `Add Reactions`. 
+---
 
-Once you have set your bot permissions copy the generated url below.
+### `/trip activities`
+Find tours and activities for a destination.
 
-![image](https://user-images.githubusercontent.com/11372162/194498853-8ba28265-ab65-4df1-9e25-8d8913decfdb.png)
+**Usage**
+- `/trip activities destination:<place>`
+- Example:
+  - `/trip activities destination:"Bali, Indonesia"`
 
-### Step 5: Choose your Discord Server
-Visit the generated url from the previous step and choose the server that you want to add the bot to. Once you've selected the server click continue.
+**Output**
+- A list of activities including:
+  - Activity name
+  - Price (when available)
+  - Short description (HTML stripped)
+  - Booking link (when available)
 
-![image](https://user-images.githubusercontent.com/11372162/194499328-3874ccf5-d099-4f83-b62d-af091b06773a.png)
+**Notes / Limits**
+- If the provider returns limited/empty results for a destination, fallback suggestions may be shown.
 
-### Step 6: Run your application
+---
 
-Once the bot is added it will appear on your Discord server in offline mode.
+### `/flights`
+Get up to 5 flight options for a one-way trip.
 
-You can now run the code in the repository using the command line by typing the commands `npm run register' followed by `npm start`. 
+**Usage**
+- `/flights origin:<IATA> destination:<IATA> date:<YYYY-MM-DD> adults:<number>`
+- Example:
+  - `/flights origin:SEA destination:LAX date:2026-03-10 adults:1`
 
-## Remember: Keep your repository private if you have a .env file in it! Keys and tokens are passwords!
-## Remember: If you make changes in codespaces, commit and push when done!
+**Output**
+- Up to 5 flight options including:
+  - Airline
+  - Price
+  - Depart time
+  - Arrive time
+  - Number of stops
+
+**Notes / Limits**
+- Requires IATA airport codes (e.g., SEA, LAX).
+- If no flights are found, the bot returns a clear message suggesting different dates/airports.
+
+---
+
+### `/hotel`
+Check hotel availability and pricing.
+
+**Usage**
+- `/hotel city:<IATA_CITY> check_in:<YYYY-MM-DD> check_out:<YYYY-MM-DD> adults:<number>`
+- Example:
+  - `/hotel city:NYC check_in:2026-03-10 check_out:2026-03-14 adults:2`
+
+**Output**
+- A Discord embed showing top hotel options including:
+  - Hotel name
+  - Star rating
+  - Price
+  - External lookup link
+
+**Notes / Limits**
+- Requires an IATA city code (examples: NYC, PAR, LON).
+- Date validation is enforced (check-out must be after check-in).
+- Coverage varies by destination (sandbox limitations may apply).
+
+---
+
+### `/hoteldemo` (Developer/Demo)
+Demonstrates hotel API retry behavior in Discord (for debugging/demo purposes).
+
+**Usage**
+- `/hoteldemo city:<IATA_CITY>`
+- Example:
+  - `/hoteldemo city:NYC`
+
+**Output**
+- Posts retry progress messages and a final summary message.
+
+---
+
+## Setup / Running Locally
+
+### Install
+```bash
+npm install
+```
+
+### Build
+```bash
+npm run build
+```
+
+### Register Slash Commands
+```bash
+npm run register
+```
+
+### Start the Bot
+```bash
+npm start
+```
+
+---
+
+## Environment Variables
+Create a `.env` file (or set secrets in your deployment environment).
+
+### Discord
+- `TOKEN=...` (Discord bot token)
+- `CLIENT_ID=...` (Discord application/client ID)
+- `GUILD_ID=...` (recommended for instant updates during development)
+
+### Travel APIs
+- `AMADEUS_CLIENT_ID=...`
+- `AMADEUS_CLIENT_SECRET=...`
+- `AMADEUS_BASE_URL=https://test.api.amadeus.com` (sandbox)
+- `DEFAULT_ORIGIN_IATA=SEA` (optional convenience for flights inside `/tripbrief`)
+
+---
+
+## SBOM (Software Bill of Materials)
+Example regeneration command (Syft):
+```bash
+syft . -o spdx-json > sbom.spdx.json
+```
+
+---
+
+## Release Notes (TREMM 2.0)
+- Added `/tripbrief` (one-command trip planning with organized multi-section output)
+- Added `/restaurants`
+- Reduced complexity using an orchestrator + shared helpers
+- Improved validation and resiliency (timeouts, retries, partial failure handling)
+- Sanitized HTML from activity descriptions in Discord output
+- Generated SBOM for dependency transparency
+```
+
 
