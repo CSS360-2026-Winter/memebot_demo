@@ -1,22 +1,25 @@
 {
-  "name": "memebot_discord",
+  "name": "moasa-discord-mafia-bot",
   "version": "1.0.0",
-  "description": "this is a demo project for teaching how to build a discord bot",
+  "description": "A Discord.js Mafia game bot with automated game phases, role-specific actions, voting, persistent statistics, and multiplayer state management.",
   "scripts": {
     "build": "rm -rf build && esbuild src/*.js src/**/*.js --platform=node --format=cjs --outdir=build --outbase=src",
     "register": "npm run build && node -r dotenv/config build/deploy-commands.js",
     "start": "npm run build && node -r dotenv/config build/app.js",
     "dev": "nodemon",
     "prod": "node build/app.js",
-    "test": "mocha -r esbuild-runner/register ./tests/*.spec.js --exit"
+    "test": "mocha -r esbuild-runner/register ./tests/*.spec.js --exit",
+    "test:watch": "mocha -r esbuild-runner/register ./tests/*.spec.js --watch"
   },
   "keywords": [
     "discord",
-    "bot",
+    "discord-bot",
+    "mafia-game",
     "javascript",
-    "nodejs"
+    "nodejs",
+    "discordjs"
   ],
-  "author": "Shubham Jaiswal <@shubhamjaiswal27>",
+  "author": "MOASA CSS360 Team",
   "license": "MIT",
   "dependencies": {
     "ascii-table": "^0.0.9",
@@ -28,7 +31,8 @@
     "dotenv": "^16.0.2",
     "esbuild": "^0.15.9",
     "esbuild-runner": "^2.2.1",
+    "jest": "^30.2.0",
     "mocha": "^10.0.0",
-    "nodemon": "^2.0.20"
+    "nodemon": "^2.0.22"
   }
 }

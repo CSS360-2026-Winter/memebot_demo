@@ -1,82 +1,108 @@
+# MOASA Discord Mafia Bot
 
+A five-person software-engineering team project that automates the social-deduction game **Mafia** through Discord commands, role actions, day/night phases, voting, and player statistics.
 
-# Javascript Discord Welcome MemeBot with GitHub Codespaces
+**Course:** CSS 360 Software Engineering, University of Washington Bothell  
+**Project period:** Winter 2026  
+**Team:** Mini, Oliver, Alexandra, Sari, and Ayad  
+**Repository context:** portfolio fork of the team project
 
-<img src="https://octodex.github.com/images/Robotocat.png" alt="image of robotocat" width="200" style="border:100px solid black"/>
+## Project Highlights
 
-Customize and deploy your own welcome memebot for your Discord server! 
+- Event-driven command and event handling with Discord.js.
+- Shared in-memory game state for player roles and phases.
+- Mafia, Doctor, Fortune Teller, and Civilian gameplay.
+- Recruitment and voting interactions.
+- Local-file persistence for player statistics and recent-game results.
+- Architecture diagrams, code analysis, and helper tests.
 
-This template repository has all the code you need, with a preconfigured Codespaces development environment, to send a welcome message along with a meme when a user joins your Discord server.
+This is a team project. The repository preserves shared authorship; its features are not presented as an individual implementation.
 
-## How to customize your bot
-<img src="https://octodex.github.com/images/manufacturetocat.png" alt="image of manufacturetocat" width="200"/>
+## Start Exploring
 
-### Step 1: Add a .env file
-This template repository requires a `.env` file to pass variables to your application. The `.env` file is used to store data that you want to keep private or hidden like API keys or tokens from external services like Discord. 
+- [Game engine](src/helpers/gameEngine.js): phase transitions, voting, and game resolution.
+- [Shared game state](src/helpers/gameState.js): player and phase state.
+- [Statistics](src/helpers/stats.js): local persistence.
+- [Architecture documentation](ARCHITECTURE.md): diagrams and design notes.
+- [Code analysis](CodeAnalysisReport.md): additional project analysis.
 
-This template repository has a sample .env file, `.env-sample`, that you can rename to `.env` or copy and paste the variables in `.env-sample` into a new `.env` file. 
+Some architecture notes describe earlier designs; consult the current source for exact paths and behavior.
 
-### Step 2: Add your favorite meme
-In your `.env` file you will find a variable named `MEME_URL` where you can add a URL to your favorite meme. 
+## Main Commands
 
-### Step 3: Add a personalized welcome message
-In the `src` directory you will find another directory called `events`. Open the `events` directory and you will find the `guildMemberAdd.js` file. You'll notice that we left helpful comments on where you can update the code to your liking.
+| Command | Purpose |
+| --- | --- |
+| `/join` | Start or join recruitment |
+| `/role` | View your role |
+| `/kill` | Mafia night action |
+| `/save` | Doctor night action |
+| `/divine` | Fortune Teller investigation |
+| `/rules` | Show game rules |
+| `/players` | List players and status |
+| `/stats` | Show player statistics |
+| `/reset` | Reset shared game state |
 
-To add a welcome message, you can update the `getWelcomeMessage` function after the `content:` keyword.
+## Local Setup
 
-![code block of get welcome message function](https://user-images.githubusercontent.com/10368374/199597840-dd83efa6-8251-4def-868f-cdadb0df6f02.png)
+Use **Linux, macOS, or WSL**: the build script uses `rm -rf` and shell globs. Native Windows shells require adapting that script.
 
-### Step 4 (optional): Customize even further
-Maybe you want to use an API service to provide random memes or maybe you don't want to share a meme at all. No matter what route you choose, you should take this Discord bot and make it your own. :smiley:
+You need Node.js/npm and a Discord application with a bot account.
 
-We recommend [creating a new branch](https://docs.github.com/en/desktop/contributing-and-collaborating-using-github-desktop/making-changes-in-a-branch/managing-branches#creating-a-branch) anytime you tinker so you don't have to worry about making mistakes on your main branch. Once your new branch is in a good state, you can [merge your changes](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges) to your main branch using a pull request. :rocket:
+```bash
+git clone https://github.com/Ayad2077/MOASA-CSS360-Discord-Bot.git
+cd MOASA-CSS360-Discord-Bot
+npm ci
+```
 
-Maybe you'd like to customize what happens when someone uses the /meme command?
+Create a local `.env` file:
 
-## How to deploy your bot
+```dotenv
+TOKEN=your_discord_bot_token
+CLIENT_ID=your_discord_application_id
+```
 
-<img src="https://octodex.github.com/images/jetpacktocat.png" alt="image of jetpacktocat" width="200"/>
+The client requests Guild Members and Message Content intents; enable the corresponding privileged intents in the Discord Developer Portal. Invite the bot to a test server with bot and application-command scopes and the channel permissions required by the features you exercise.
 
-### Step 1: Create a new application on Discord
-Visit https://discord.com/developers/applications to create a new application on Discord. Once there, click the `new application` button. After you click on the `new application` button, you can then create a new application (Note: That we created a new application called `Bot Developer`):
+Register commands and start:
 
-![Screenshot 2022-10-07 at 1 01 38 PM](https://user-images.githubusercontent.com/11372162/194497650-50b0fd9b-da26-4bd4-b106-5a5016f47842.png)
+```bash
+npm run register
+npm start
+```
 
-### Step 2: Open your application
+The register script publishes commands for the configured Discord application. Use a dedicated test application/server when exploring the project.
 
-After creating an application you should see the application under `My applications`. Open your newly created application by clicking on it.
+## Tests
 
-![Screenshot 2022-10-07 at 1 02 12 PM](https://user-images.githubusercontent.com/11372162/194497723-e57931ef-e25c-4d40-ba73-81b09ecd059e.png)
+```bash
+npm test
+```
 
-### Step 3: Configure your bot user
+The repository includes Mocha/Chai tests for command loading and helpers. These do not establish complete multiplayer or live Discord integration coverage.
 
-Select the Bot settings to edit the details. First, click on reset token to generate a new token that you will use in your `.env` file. Copy the generated token and set the `TOKEN` variable in your `.env` file with your newly generated token and the Client ID from the OAuth2 menu (in .env, CLIENT_ID=...).
+## Technology & Structure
 
-Select the public bot option if you want your bot to be publically available.
-Select all the Privileged Gateway Intents like PRESENCE INTENT, SERVER MEMBERS INTENT, MESSAGE CONTENT INTENT if your bot needs those intents.(Note: For this application you'll need all of these intents.)
+**JavaScript · Node.js · Discord.js · esbuild · Mocha/Chai · Docker**
 
-![image](https://user-images.githubusercontent.com/11372162/194498518-e535b2d0-0b64-4d1d-8527-f49314be16cb.png)
+```text
+src/
+├── app.js              # Discord client
+├── deploy-commands.js  # Slash-command registration
+├── commands/           # Command modules
+├── events/             # Discord event handlers
+├── helpers/            # Game engine, state, statistics, and loaders
+├── fuzz/               # Fuzz-related scripts
+└── images/             # Game visuals
+tests/                  # Helper and command-loading tests
+docs/                   # Design artifacts
+```
 
-### Step 4: Select your bot permissions
-Open the `OAuth2` setting and then select `URL Generator`.
+## Current Limitations
 
-Select the `bot` checkbox under `SCOPES`. After, select `Send Messages`, `Mention Everyone`, and `Add Reactions`. 
+- Active game state is shared in memory; it is not isolated per Discord server.
+- The `/reset` description says “admin only,” but its current handler does not enforce an administrator permission check.
+- Statistics use local files rather than a database.
+- Architecture documentation includes earlier command names and paths.
+- Live gameplay requires a configured Discord bot and server.
 
-Once you have set your bot permissions copy the generated url below.
-
-![image](https://user-images.githubusercontent.com/11372162/194498853-8ba28265-ab65-4df1-9e25-8d8913decfdb.png)
-
-### Step 5: Choose your Discord Server
-Visit the generated url from the previous step and choose the server that you want to add the bot to. Once you've selected the server click continue.
-
-![image](https://user-images.githubusercontent.com/11372162/194499328-3874ccf5-d099-4f83-b62d-af091b06773a.png)
-
-### Step 6: Run your application
-
-Once the bot is added it will appear on your Discord server in offline mode.
-
-You can now run the code in the repository using the command line by typing the commands `npm run register' followed by `npm start`. 
-
-## Remember: Keep your repository private if you have a .env file in it! Keys and tokens are passwords!
-## Remember: If you make changes in codespaces, commit and push when done!
-
+The repository excludes `.env`, dependencies, build output, and runtime `data/` from version control.
